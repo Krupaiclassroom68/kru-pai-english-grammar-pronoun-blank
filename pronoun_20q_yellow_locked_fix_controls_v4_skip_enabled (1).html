@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pronoun – 20 Questions | Kru Pai Classroom</title>
+  <style>
+    :root{
+      --primary:#f59e0b;
+      --accent:#fbbf24;
+      --bg:#fffbeb;
+      --text:#0f172a;
+      --ok:#16a34a;
+      --bad:#ef4444;
+      --card:#fff;
+      --chip-border:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Ubuntu,'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:980px;margin:28px auto;padding:18px}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .brand{margin-left:auto;font-weight:800;color:var(--primary)}
+    .panel{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 10px 28px rgba(2,6,23,.08);border:2px solid rgba(245,158,11,.25)}
+    .bank{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{border:2px solid var(--chip-border);background:#fff;color:#92400e;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer;transition:.15s}
+    .chip:hover{transform:translateY(-1px)} .chip:active{transform:translateY(0)}
+    .chip:disabled{opacity:.5;cursor:not-allowed}
+    .sentence{line-height:1.9;font-size:1.18rem}
+    .blank{display:inline-flex;min-width:90px;border-bottom:3px dashed #fcd34d;padding:0 4px;margin:0 2px;align-items:center;justify-content:center}
+    .blank.filled{border-bottom-color:#f59e0b}
+    .blank.selected{outline:3px solid var(--accent);outline-offset:2px;background:#fffde3}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    button.btn{border:none;background:var(--primary);color:#111827;padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(245,158,11,.35)}
+    button.secondary{background:#fde68a;color:#78350f;border:1px solid #f59e0b}
+    button.warn{background:var(--bad);color:#fff}
+    button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:800;border:1px solid #f59e0b}
+    .result{margin-top:8px;font-weight:800}
+    .explain{margin-top:10px;padding:10px;border-left:4px solid #f59e0b;background:#fef9c3;border-radius:10px}
+    .progress{font-weight:800}
+    .watermark{position:fixed;right:10px;bottom:10px;opacity:.8;font-size:12px;color:#d97706;z-index:9999;user-select:none}
+    .welcome{max-width:680px;margin:40px auto;text-align:center}
+    .welcome h1{margin:0 0 8px 0;color:#92400e}
+    .input{display:flex;gap:8px;justify-content:center;margin-top:10px}
+    .input input{padding:10px 12px;border:2px solid #f59e0b;border-radius:12px;min-width:260px;font-size:1rem;background:#fffde7}
+    @media (max-width:560px){ .blank{min-width:72px} .sentence{font-size:1.06rem} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="welcome" class="panel welcome">
+      <h1>Pronoun – 20 Questions (Locked on Check)</h1>
+      <p>กรอกชื่อเล่นก่อนเริ่ม แล้วกด “เริ่มเกม” • ตอบแล้วกดตรวจ ข้อนั้นจะล็อกทันที</p>
+      <div class="input">
+        <input id="playerName" type="text" placeholder="ใส่ชื่อเล่น เช่น Mina" />
+        <button id="startBtn" class="btn">เริ่มเกม</button>
+      </div>
+      <div style="margin-top:10px;color:#92400e">Kru Pai Classroom</div>
+    </div>
+
+    <div id="game" style="display:none">
+      <div class="row" style="margin-bottom:8px">
+        <h1 style="margin:0;color:#92400e">Pronoun – 20 Questions</h1>
+        <div id="playerLabel" class="badge">Player: -</div>
+        <div class="brand">Kru Pai Classroom</div>
+      </div>
+
+      <div class="panel">
+        <div class="row" style="margin-bottom:6px">
+          <div class="progress" id="progress">ข้อที่ 1 / 20</div>
+          <span class="badge" id="scoreBadge">คะแนนรวม: 0/20</span>
+        </div>
+        <div class="bank" id="bank">
+          <button class="chip" data-p="I">I</button><button class="chip" data-p="you">you</button>
+          <button class="chip" data-p="he">he</button><button class="chip" data-p="she">she</button>
+          <button class="chip" data-p="it">it</button><button class="chip" data-p="we">we</button>
+          <button class="chip" data-p="they">they</button><button class="chip" data-p="me">me</button>
+          <button class="chip" data-p="him">him</button><button class="chip" data-p="her">her</button>
+          <button class="chip" data-p="us">us</button><button class="chip" data-p="them">them</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:12px">
+        <p class="sentence" id="sentence"></p>
+        <div class="controls">
+          <button id="prev" class="btn secondary" disabled>◀ ย้อนกลับ</button>
+          <button id="undo" class="btn secondary">ย้อน 1 ขั้น</button>
+          <button id="clearOne" class="btn secondary">ลบช่องที่เลือก</button>
+          <button id="reset" class="btn warn">เริ่มใหม่ข้อนี้</button>
+          <button id="check" class="btn">ตรวจคำตอบ (ล็อก)</button>
+          <button id="next" class="btn" disabled>ข้าม/ถัดไป ▶</button>
+        </div>
+        <div id="result" class="result"></div>
+        <div id="explain" class="explain" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="watermark">© Kru Pai Classroom</div>
+
+  <script>
+    // 20 single-blank items (Q9 updated with "The guide and team ... us")
+    const items = [
+      `Aladin forgot his notebook, so <span class="blank empty" data-answer="he"></span> asked Mina to lend one.`,
+      `Kru Pai smiled at the class and asked, “Can <span class="blank empty" data-answer="you"></span> read the first line?”`,
+      `The teacher saw the new students and welcomed <span class="blank empty" data-answer="them"></span>.`,
+      `Tom and Mina are in the library; <span class="blank empty" data-answer="they"></span> are choosing books.`,
+      `Kru Pai and I will lead the activity; <span class="blank empty" data-answer="we"></span> will start now.`,
+      `The teacher called Aladin; she gave a sticker to <span class="blank empty" data-answer="him"></span>.`,
+      `Mina couldn't find her pen, so Tom helped <span class="blank empty" data-answer="her"></span>.`,
+      `Kru Pai looked at Aladin and said, “Please give the ball to <span class="blank empty" data-answer="me"></span>.”`,
+      `The guide and team asked the students to follow <span class="blank empty" data-answer="us"></span> to the museum.`,
+      `When the bell rang, Kru Pai said, “<span class="blank empty" data-answer="I"></span> will see you tomorrow!”`,
+      `The laptop is heavy; Aladin carried <span class="blank empty" data-answer="it"></span> upstairs.`,
+      `Kru Pai called Mina because <span class="blank empty" data-answer="she"></span> needed help with the posters.`,
+      `Tom was late because <span class="blank empty" data-answer="he"></span> missed the bus.`,
+      `The coach congratulated the winners and gave medals to <span class="blank empty" data-answer="them"></span>.`,
+      `Please meet <span class="blank empty" data-answer="us"></span> (me and my friends) at the library after lunch.`,
+      `If you have questions, ask <span class="blank empty" data-answer="me"></span> after class.`,
+      `Aladin looked at the class and said, “<span class="blank empty" data-answer="you"></span> can start now.”`,
+      `The science team (including me) practiced; <span class="blank empty" data-answer="we"></span> will present today.`,
+      `The twins are excited; <span class="blank empty" data-answer="they"></span> will join the club.`,
+      `Tom borrowed a ruler from Mina and returned it to <span class="blank empty" data-answer="her"></span>.`
+    ];
+
+    let idx = 0;
+    let totalCorrect = 0;
+    const checked = Array(items.length).fill(false);
+    const correctArr = Array(items.length).fill(false);
+    const historyStack = [];
+    let selectedIndex = null;
+
+    // Elements
+    const welcome = document.getElementById('welcome');
+    const startBtn = document.getElementById('startBtn');
+    const playerNameInput = document.getElementById('playerName');
+    const game = document.getElementById('game');
+    const playerLabel = document.getElementById('playerLabel');
+    const bank = document.getElementById('bank');
+    const sentenceEl = document.getElementById('sentence');
+    const progressEl = document.getElementById('progress');
+    const scoreBadge = document.getElementById('scoreBadge');
+    const prevBtn = document.getElementById('prev');
+    const undoBtn = document.getElementById('undo');
+    const clearOneBtn = document.getElementById('clearOne');
+    const resetBtn = document.getElementById('reset');
+    const checkBtn = document.getElementById('check');
+    const nextBtn = document.getElementById('next');
+    const resultBox = document.getElementById('result');
+    const explainBox = document.getElementById('explain');
+
+    // Start
+    startBtn.addEventListener('click', ()=>{
+      playerLabel.textContent = 'Player: ' + ((playerNameInput.value || '').trim() || 'Player 1');
+      welcome.style.display = 'none';
+      game.style.display = 'block';
+      renderItem(0);
+    });
+
+    function setInteractive(enabled){
+      document.querySelectorAll('.chip').forEach(c=>c.disabled = !enabled);
+      undoBtn.disabled = !enabled;
+      clearOneBtn.disabled = !enabled;
+      resetBtn.disabled = !enabled;
+      checkBtn.disabled = !enabled;
+    }
+
+    function renderItem(i){
+      idx = i;
+      sentenceEl.innerHTML = items[i];
+      progressEl.textContent = `ข้อที่ ${i+1} / ${items.length}`;
+      resultBox.textContent = '';
+      explainBox.style.display = 'none';
+      explainBox.innerHTML = '';
+      historyStack.length = 0;
+      selectedIndex = null;
+      prevBtn.disabled = i===0;
+      nextBtn.disabled = false;
+
+      const blank = document.querySelector('.blank');
+      if(blank){
+        blank.addEventListener('click', ()=>{
+          document.querySelectorAll('.blank').forEach(x=>x.classList.remove('selected'));
+          blank.classList.add('selected');
+          selectedIndex = 0;
+        });
+        blank.classList.add('selected');
+        selectedIndex = 0;
+      }
+
+      // If this question already checked, keep it locked and enable Next
+      if(checked[i]){
+        setInteractive(false);
+        const el = document.querySelector('.blank');
+        if(el){
+          el.style.boxShadow = correctArr[i] ? `inset 0 -3px 0 var(--ok)` : `inset 0 -3px 0 var(--bad)`;
+        }
+        nextBtn.disabled = false; // always allow skipping forward
+      }else{
+        // Fresh question: enable interactions
+        setInteractive(true);
+      }
+    }
+
+    function getBlank(){ return document.querySelector('.blank'); }
+
+    function fillBlank(text){
+      const el = getBlank(); if(!el) return;
+      const prev = el.textContent;
+      el.textContent = text;
+      el.classList.remove('empty');
+      el.classList.add('filled');
+      historyStack.push({prev});
+    }
+
+    // Bank click
+    bank.addEventListener('click', e=>{
+      const btn = e.target.closest('.chip'); if(!btn) return;
+      if(checked[idx]) return; // locked
+      if(selectedIndex==null){ pulse(resultBox,'แตะช่องว่างก่อน'); return; }
+      fillBlank(btn.dataset.p);
+    });
+
+    // Controls
+    undoBtn.addEventListener('click', ()=>{
+      if(checked[idx]) return;
+      const item = historyStack.pop();
+      if(!item){ pulse(resultBox,'ยังไม่มีอะไรให้ย้อน'); return; }
+      const el = getBlank();
+      el.textContent = item.prev || '';
+      el.classList.toggle('empty', el.textContent==='');
+      el.classList.toggle('filled', el.textContent!=='');
+      document.querySelectorAll('.blank').forEach(x=>x.classList.remove('selected'));
+      if(el){ el.classList.add('selected'); selectedIndex = 0; }
+    });
+
+    clearOneBtn.addEventListener('click', ()=>{
+      if(checked[idx]) return;
+      const el = getBlank(); if(!el){ pulse(resultBox,'ไม่มีช่องให้ลบ'); return; }
+      if(el.textContent){ historyStack.push({prev:el.textContent}); }
+      el.textContent = ''; el.classList.add('empty'); el.classList.remove('filled');
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      if(checked[idx]) return;
+      renderItem(idx);
+    });
+
+    checkBtn.addEventListener('click', ()=>{
+      if(checked[idx]) return;
+      const el = getBlank();
+      const ans = (el.dataset.answer||'').trim().toLowerCase();
+      const val = (el.textContent||'').trim().toLowerCase();
+      let correct = 0;
+      if(val && val===ans){
+        correct = 1;
+        el.style.boxShadow = `inset 0 -3px 0 var(--ok)`;
+      } else {
+        el.style.boxShadow = `inset 0 -3px 0 var(--bad)`;
+      }
+      resultBox.textContent = `คะแนนข้อนี้: ${correct}/1`;
+      explainBox.style.display = 'block';
+      explainBox.innerHTML = `<b>เฉลย:</b> ${ans} ${val?`(ของคุณ: <i>${val}</i>)`:''}`;
+
+      // lock
+      checked[idx] = true;
+      correctArr[idx] = correct===1;
+      if(correct===1) totalCorrect += 1;
+      scoreBadge.textContent = `คะแนนรวม: ${totalCorrect}/20`;
+      setInteractive(false);
+      nextBtn.disabled = false;
+    });
+
+    nextBtn.addEventListener('click', ()=>{
+      if(idx < items.length-1){
+        renderItem(idx+1);
+      } else {
+        pulse(resultBox, 'จบครบ 20 ข้อแล้ว 🎉');
+      }
+    });
+
+    prevBtn.addEventListener('click', ()=>{
+      if(idx > 0){
+        renderItem(idx-1);
+      }
+    });
+
+    function pulse(el, msg){
+      if(msg) el.textContent = msg;
+      el.animate([{opacity:1},{opacity:.3},{opacity:1}], {duration:500});
+    }
+  </script>
+</body>
+</html>
